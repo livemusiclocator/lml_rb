@@ -116,6 +116,17 @@ ActiveAdmin.register Lml::Venue, as: "Venue" do
     actions
   end
 
+  # By default, the csv export includes the `id` and all `content_columns`.
+  # Add the tourism_region column without having to manually specify all the
+  # other columns.
+  csv do
+    column :id
+    Lml::Venue.content_columns.each do |field|
+      column field.name
+    end
+    column(:tourism_region) { |venue| venue.tourism_region&.name }
+  end
+
   show do
     # rubocop:disable Metrics/BlockLength
     attributes_table do
