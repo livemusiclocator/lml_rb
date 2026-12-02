@@ -1,18 +1,63 @@
-<%= content_for(:extra_page_heading) do%>
-    <h2 class="font-semibold text-3xl">Find your music, lose yourself.</h2>
-
-<%end %>
+<%= content_for(:extra_page_heading) do %>
+    <h2 class="font-semibold text-3xl">We are your insider guide to live music in Victoria</h2>
+<% end %>
 <% title "About Live Music Locator" %>
     <section>
-        <p>Live Music Locator is a not-for-profit service designed to make it possible to discover every gig playing at every venue across every genre at any one time.</p>
+        <p>Live Music Locator is a not-for-profit gig guide for the whole of Victoria, and it's free to use. We map every gig at every venue, in every genre, from corner pubs and grassroots halls to festival stages. We list free and ticketed events, linking you to the details so you can lock in your plans, ASAP.</p>
 
-        <p>This information will always be verified and free, importantly supporting musicians, our small to medium live music venues, and you the punters.</p>
+        <p>Find live music for tonight or plan something epic for the weekend! Whether you’re here for the weekend, or a passionate local punter walking the well-trodden floors of pubs, band rooms and stages of Melbourne’s music scene – Live Music Locator offers you new genres, venues and more intimate gig experiences.</p>
+    </section>
 
-        <p>We carry the most comprehensive information you will find on gigs in the geographical areas we are covering. Right now that is Fitzroy, Collingwood, St Kilda and Richmond in Melbourne. This year we will be expanding to cover all of Victoria.</p>
+    <section>
+        <h3 class="font-semibold text-2xl mt-8 mb-2">Why we exist</h3>
 
-        <p>Live Music Locator is listed on the Register of Cultural Organisations and has full Charity Tax Concession status.<br>
-        All donations are 100% tax deductable.<br>
+        <p>Small to medium venues set the scene and help neighbourhoods set the culture. Unfortunately, the music rooms and venues we love are closing. 215 Victorian venues have closed for good since mid-2023, and nearly half of them were in regional Victoria. Live Music Locator is passionate about changing that. We want to put you in the room, helping venues keep revenue up and the live music scene pumping!</p>
+
+        <p>Music mags, street press and OG sources for gig sleuths are no longer in circulation. Right now, you'd need to check approximately 17 different sources to see every gig that is playing across Victoria. When you can't find a gig, venues lose their crowd and their takings for the night.</p>
+
+        <p>If you don't know, you can't go! So, we’re here to make sure you are always in the know.</p>
+    </section>
+
+    <section>
+        <h3 class="font-semibold text-2xl mt-8 mb-2">What we give you</h3>
+
+        <ul class="list-disc ml-6">
+            <li>Gigs – a whole heap of them! All on a simple, interactive map</li>
+            <li>Filter by genre, venue or date to match your mood and location</li>
+            <li>Browse without sign-ups or logins. No hidden costs, no genre biases</li>
+            <li>Trusted listings, checked by volunteers who know and love the local music scene</li>
+            <li>Plug our free feed into your own app, map or website</li>
+        </ul>
+    </section>
+
+    <section>
+        <h3 class="font-semibold text-2xl mt-8 mb-2">Where we are</h3>
+
+        <p>We started in Yarra in 2023, and now list 350+ gigs on average every week across five council areas in Victoria:</p>
+
+        <ul class="list-disc ml-6">
+            <li>City of Yarra</li>
+            <li>City of Port Phillip</li>
+            <li>City of Greater Geelong</li>
+            <li>City of Greater Bendigo</li>
+            <li>Mount Alexander Shire</li>
+        </ul>
+
+        <p>Melbourne’s city stages and Victoria’s regional music rooms get the same respect. We’re working hard to have all of Victoria covered by June 2027, making it easier for you to plan a night out in a brand new neighbourhood where you could just discover a hidden gem, or your next favourite act!</p>
+    </section>
+
+    <section>
+        <h3 class="font-semibold text-2xl mt-8 mb-2">Join in</h3>
+
+        <p>Volunteer as a gig researcher, tell us about a gig we've missed, or make a donation. Every little bit helps a local room keep the lights on.</p>
+
+        <p>
+            <a href="/">Find a gig</a> ·
+            <%= link_to "Become a volunteer", about_page_path(:volunteering) %> ·
+            <%= link_to "Contact us", about_page_path(:contact) %>
+            <%# TODO: add Donate link here once we are ready to accept donations %>
+        </p>
+
+        <p>Live Music Locator is a registered charity with the ACNC (Advancing Culture). Donations of $2 or more are tax deductible.<br>
         ABN 69 680 443 832</p>
-
-        <p>To find out more or provide any feedback <%= link_to about_page_path(:contact) do %>contact us <% end %>.</p>
     </section>
