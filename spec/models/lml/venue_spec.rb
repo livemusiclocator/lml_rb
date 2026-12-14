@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'rails_helper'
+require "rails_helper"
 
 describe Lml::Venue, type: :model do
   describe "#destination" do
@@ -27,18 +27,19 @@ describe Lml::Venue, type: :model do
   describe "#suggest_tourism_region!" do
     before do
       [
-        ["melbourne", "Melbourne" ],
-        ["gippsland", "Gippsland" ],
-        ["phillip_island", "Phillip Island" ],
+        ["melbourne", "Melbourne"],
+        ["gippsland", "Gippsland"],
+        ["phillip_island", "Phillip Island"],
+        ["high_country", "High Country"],
       ].each do |internal_identifier, name|
         create(:web_tourism_region, name: name, internal_identifier: internal_identifier)
       end
     end
 
-    context "the lga straddles regions" do
+    context "when the lga straddles regions" do
       before do
-        @venue_mitchell = Lml::Venue.create!(time_zone: "Australia/Melbourne", lga: "Mitchell")
-        @venue_murrindindi = Lml::Venue.create!(time_zone: "Australia/Melbourne", lga: "Murrindindi")
+        @venue_mitchell = Lml::Venue.create!(time_zone: "Australia/Melbourne", lga: "Mitchell Shire")
+        @venue_murrindindi = Lml::Venue.create!(time_zone: "Australia/Melbourne", lga: "Murrindindi Shire")
       end
 
       it "lets a human decide" do
@@ -50,14 +51,38 @@ describe Lml::Venue, type: :model do
       end
     end
 
-    context "the lga is Bass Coast Shire" do
+    context "when the lga is Bass Coast Shire" do
       before do
-        @venue_phillip_island = Lml::Venue.create!(time_zone: "Australia/Melbourne", lga: "Bass Coast Shire", location: "Phillip Island")
-        @venue_san_remo = Lml::Venue.create!(time_zone: "Australia/Melbourne", lga: "Bass Coast Shire", location: "San Remo")
-        @venue_wonthaggi = Lml::Venue.create!(time_zone: "Australia/Melbourne", lga: "Bass Coast Shire", location: "Wonthaggi")
-        @venue_inverloch = Lml::Venue.create!(time_zone: "Australia/Melbourne", lga: "Bass Coast Shire", location: "Inverloch")
-        @venue_kilcunda = Lml::Venue.create!(time_zone: "Australia/Melbourne", lga: "Bass Coast Shire", location: "Kilcunda")
-        @venue_cape_patterson = Lml::Venue.create!(time_zone: "Australia/Melbourne", lga: "Bass Coast Shire", location: "Cape Patterson")
+        @venue_phillip_island = Lml::Venue.create!(
+          time_zone: "Australia/Melbourne",
+          lga: "Bass Coast Shire",
+          location: "Phillip Island",
+        )
+        @venue_san_remo = Lml::Venue.create!(
+          time_zone: "Australia/Melbourne",
+          lga: "Bass Coast Shire",
+          location: "San Remo",
+        )
+        @venue_wonthaggi = Lml::Venue.create!(
+          time_zone: "Australia/Melbourne",
+          lga: "Bass Coast Shire",
+          location: "Wonthaggi",
+        )
+        @venue_inverloch = Lml::Venue.create!(
+          time_zone: "Australia/Melbourne",
+          lga: "Bass Coast Shire",
+          location: "Inverloch",
+        )
+        @venue_kilcunda = Lml::Venue.create!(
+          time_zone: "Australia/Melbourne",
+          lga: "Bass Coast Shire",
+          location: "Kilcunda",
+        )
+        @venue_cape_paterson = Lml::Venue.create!(
+          time_zone: "Australia/Melbourne",
+          lga: "Bass Coast Shire",
+          location: "Cape Paterson",
+        )
       end
 
       it "splits according to Visit Victoria" do
@@ -66,18 +91,18 @@ describe Lml::Venue, type: :model do
         @venue_wonthaggi.suggest_tourism_region!
         @venue_inverloch.suggest_tourism_region!
         @venue_kilcunda.suggest_tourism_region!
-        @venue_cape_patterson.suggest_tourism_region!
+        @venue_cape_paterson.suggest_tourism_region!
 
         expect(@venue_phillip_island.tourism_region.name).to eq("Phillip Island")
         expect(@venue_san_remo.tourism_region.name).to eq("Phillip Island")
         expect(@venue_wonthaggi.tourism_region.name).to eq("Gippsland")
         expect(@venue_inverloch.tourism_region.name).to eq("Gippsland")
         expect(@venue_kilcunda.tourism_region.name).to eq("Gippsland")
-        expect(@venue_cape_patterson.tourism_region.name).to eq("Gippsland")
+        expect(@venue_cape_paterson.tourism_region.name).to eq("Gippsland")
       end
     end
 
-    context "venue has no lga" do
+    context "when the venue has no lga" do
       before do
         @venue = Lml::Venue.create!(time_zone: "Australia/Melbourne")
       end
@@ -89,7 +114,24 @@ describe Lml::Venue, type: :model do
       end
     end
 
-    context "the lga sits wholly in one region" do
+    context "when the venue already has a region" do
+      before do
+        @high_country = Web::TourismRegion.find_by!(internal_identifier: "high_country")
+        @venue = Lml::Venue.create!(
+          time_zone: "Australia/Melbourne",
+          lga: "City of Yarra",
+          tourism_region: @high_country,
+        )
+      end
+
+      it "keeps the region a human chose" do
+        @venue.suggest_tourism_region!
+
+        expect(@venue.reload.tourism_region).to eq(@high_country)
+      end
+    end
+
+    context "when the lga sits wholly in one region" do
       before do
         @venue = Lml::Venue.create!(time_zone: "Australia/Melbourne", lga: "City of Yarra")
       end
