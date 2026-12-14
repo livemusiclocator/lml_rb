@@ -200,34 +200,16 @@ module Lml
       Lml::ShortLink.url(self)
     end
 
-    # Suggest a tourism region based on the venue's LGA and possible location.
-    # 76 of the 79 LGA's sit wholly in one region, and so the region is
-    # determined by a straight-forward mapping. The others are handled
-    # individually - see comments below.
+    # Suggest a tourism region from the venue's LGA - see Web::TourismRegion for
+    # the mapping and the LGAs that straddle regions. A venue that already has a
+    # region keeps it, so a human's choice is never overwritten.
     def suggest_tourism_region!
-      tourism_region_id = case lga
-      when "Mitchell", "Murrindindi"
-        # Mitchell and Murrindindi straddle regions, so their venues stay unmapped
-        # for a human to decide.
-        nil
-      when "Bass Coast Shire"
-        # Bass Coast is split the way Visit Victoria splits it.
-        case location
-        when "Phillip Island", "San Remo"
-          "phillip_island"
-        when "Wonthaggi", "Inverloch", "Kilcunda", "Cape Patterson"
-          "gippsland"
-        end
-      when nil
-        # Venues with no lga have no region.
-        nil
-      else
-        # The rest sit wholly in one region.
-        Web::TourismRegion::LGA_REGION_MAP[lga]
-      end
+      return if tourism_region.present?
 
-      tourism_region = Web::TourismRegion.find_by(internal_identifier: tourism_region_id)
-      update!(tourism_region: tourism_region)
+      internal_identifier = Web::TourismRegion.suggested_identifier(lga: lga, location: location)
+      return if internal_identifier.nil?
+
+      update!(tourism_region: Web::TourismRegion.find_by(internal_identifier: internal_identifier))
     end
   end
 end

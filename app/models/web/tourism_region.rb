@@ -2,6 +2,9 @@
 
 module Web
   class TourismRegion < ApplicationRecord
+    # Most LGAs sit wholly in one region. The ones mapped to nil straddle regions:
+    # Mitchell and Murrindindi are left for a human to decide, and Bass Coast is
+    # split by town the way Visit Victoria splits it.
     LGA_REGION_MAP = {
       "City of Yarra" => "melbourne",
       "City of Port Phillip" => "melbourne",
@@ -16,7 +19,7 @@ module Web
       "Campaspe Shire" => "murray",
       "City of Bayside" => "melbourne",
       "Alpine Shire" => "high_country",
-      "City of Marybyrnong" => "melbourne",
+      "City of Maribyrnong" => "melbourne",
       "City of Boroondara" => "melbourne",
       "City of Hobsons Bay" => "melbourne",
       "City of Wyndham" => "melbourne",
@@ -51,7 +54,7 @@ module Web
       "City of Stonnington" => "melbourne",
       "City of Swan Hill" => "murray",
       "City of Wangaratta" => "high_country",
-      "City of Warnambool" => "great_ocean_road",
+      "City of Warrnambool" => "great_ocean_road",
       "City of Whitehorse" => "melbourne",
       "City of Whittlesea" => "melbourne",
       "City of Wodonga" => "murray",
@@ -67,12 +70,12 @@ module Web
       "Loddon Shire" => "goldfields",
       "Macedon Ranges Shire" => "daylesford_macedon_ranges",
       "Mansfield Shire" => "high_country",
-      "Mitchell Shire" => "goulburn",
+      "Mitchell Shire" => nil,
       "Moira Shire" => "murray",
       "Moorabool Shire" => "daylesford_macedon_ranges",
       "Mornington Peninsula Shire" => "mornington_peninsula",
       "Moyne Shire" => "great_ocean_road",
-      "Murrindindi Shire" => "high_country",
+      "Murrindindi Shire" => nil,
       "Nillumbik Shire" => "yarra_valley_dandenong_ranges",
       "Pyrenees Shire" => "goldfields",
       "Southern Grampians Shire" => "grampians",
@@ -83,6 +86,21 @@ module Web
       "Yarra Ranges Shire" => "yarra_valley_dandenong_ranges",
       "Yarriambiack Shire" => "grampians",
     }.freeze
+
+    BASS_COAST_REGION_MAP = {
+      "Phillip Island" => "phillip_island",
+      "San Remo" => "phillip_island",
+      "Wonthaggi" => "gippsland",
+      "Inverloch" => "gippsland",
+      "Kilcunda" => "gippsland",
+      "Cape Paterson" => "gippsland",
+    }.freeze
+
+    def self.suggested_identifier(lga:, location:)
+      return BASS_COAST_REGION_MAP[location] if lga == "Bass Coast Shire"
+
+      LGA_REGION_MAP[lga]
+    end
 
     def self.ransackable_attributes(_auth_object = nil)
       %w[created_at name updated_at]
