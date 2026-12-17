@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_030503) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -45,10 +45,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
     t.string "name"
     t.string "rym"
     t.string "spotify"
+    t.uuid "tourism_region_id"
     t.datetime "updated_at", null: false
     t.string "website"
     t.string "wikipedia"
     t.string "youtube"
+    t.index ["tourism_region_id"], name: "index_acts_on_tourism_region_id"
   end
 
   create_table "admin_users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -369,6 +371,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
 
   add_foreign_key "act_managers", "acts"
   add_foreign_key "act_managers", "users"
+  add_foreign_key "acts", "tourism_regions"
   add_foreign_key "api_tokens", "users"
   add_foreign_key "gigs", "users", column: "uploaded_by_id"
   add_foreign_key "gigs", "venues"
