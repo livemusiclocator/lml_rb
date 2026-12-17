@@ -282,7 +282,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_030503) do
   end
 
   create_table "tourism_regions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.float "centre_latitude", null: false
+    t.float "centre_longitude", null: false
     t.datetime "created_at", null: false
+    t.float "default_zoom", null: false
     t.string "internal_identifier", null: false
     t.string "name", null: false
     t.datetime "updated_at", null: false
