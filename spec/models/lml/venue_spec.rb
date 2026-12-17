@@ -5,8 +5,8 @@ require "rails_helper"
 describe Lml::Venue, type: :model do
   describe "#destination" do
     before do
-      @tourism_region = Web::TourismRegion.create!(name: "Melbourne", internal_identifier: "melbourne")
-      @venue = Lml::Venue.create!(time_zone: "Australia/Melbourne", tourism_region: @tourism_region)
+      @tourism_region = create(:web_tourism_region, name: "Melbourne", internal_identifier: "melbourne")
+      @venue = create(:lml_venue, tourism_region: @tourism_region)
     end
 
     it "returns the tourism_region" do
@@ -15,7 +15,7 @@ describe Lml::Venue, type: :model do
 
     context "the venue has no tourism_region" do
       before do
-        @venue = Lml::Venue.create!(time_zone: "Australia/Melbourne")
+        @venue = create(:lml_venue)
       end
 
       it "returns nil" do
@@ -38,8 +38,8 @@ describe Lml::Venue, type: :model do
 
     context "when the lga straddles regions" do
       before do
-        @venue_mitchell = Lml::Venue.create!(time_zone: "Australia/Melbourne", lga: "Mitchell Shire")
-        @venue_murrindindi = Lml::Venue.create!(time_zone: "Australia/Melbourne", lga: "Murrindindi Shire")
+        @venue_mitchell = create(:lml_venue, lga: "Mitchell Shire")
+        @venue_murrindindi = create(:lml_venue, lga: "Murrindindi Shire")
       end
 
       it "lets a human decide" do
@@ -53,33 +53,33 @@ describe Lml::Venue, type: :model do
 
     context "when the lga is Bass Coast Shire" do
       before do
-        @venue_phillip_island = Lml::Venue.create!(
-          time_zone: "Australia/Melbourne",
+        @venue_phillip_island = create(
+          :lml_venue,
           lga: "Bass Coast Shire",
           location: "Phillip Island",
         )
-        @venue_san_remo = Lml::Venue.create!(
-          time_zone: "Australia/Melbourne",
+        @venue_san_remo = create(
+          :lml_venue,
           lga: "Bass Coast Shire",
           location: "San Remo",
         )
-        @venue_wonthaggi = Lml::Venue.create!(
-          time_zone: "Australia/Melbourne",
+        @venue_wonthaggi = create(
+          :lml_venue,
           lga: "Bass Coast Shire",
           location: "Wonthaggi",
         )
-        @venue_inverloch = Lml::Venue.create!(
-          time_zone: "Australia/Melbourne",
+        @venue_inverloch = create(
+          :lml_venue,
           lga: "Bass Coast Shire",
           location: "Inverloch",
         )
-        @venue_kilcunda = Lml::Venue.create!(
-          time_zone: "Australia/Melbourne",
+        @venue_kilcunda = create(
+          :lml_venue,
           lga: "Bass Coast Shire",
           location: "Kilcunda",
         )
-        @venue_cape_paterson = Lml::Venue.create!(
-          time_zone: "Australia/Melbourne",
+        @venue_cape_paterson = create(
+          :lml_venue,
           lga: "Bass Coast Shire",
           location: "Cape Paterson",
         )
@@ -104,7 +104,7 @@ describe Lml::Venue, type: :model do
 
     context "when the venue has no lga" do
       before do
-        @venue = Lml::Venue.create!(time_zone: "Australia/Melbourne")
+        @venue = create(:lml_venue)
       end
 
       it "lets a human decide" do
@@ -117,8 +117,8 @@ describe Lml::Venue, type: :model do
     context "when the venue already has a region" do
       before do
         @high_country = Web::TourismRegion.find_by!(internal_identifier: "high_country")
-        @venue = Lml::Venue.create!(
-          time_zone: "Australia/Melbourne",
+        @venue = create(
+          :lml_venue,
           lga: "City of Yarra",
           tourism_region: @high_country,
         )
@@ -133,7 +133,7 @@ describe Lml::Venue, type: :model do
 
     context "when the lga sits wholly in one region" do
       before do
-        @venue = Lml::Venue.create!(time_zone: "Australia/Melbourne", lga: "City of Yarra")
+        @venue = create(:lml_venue, lga: "City of Yarra")
       end
 
       it "chooses the correct region" do
