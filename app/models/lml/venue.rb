@@ -101,6 +101,31 @@ module Lml
         where("LOWER(venues.location) IN (?)", identifiers.map { |identifier| identifier.to_s.downcase })
       }
 
+    # Destination will encompass tourism_region, suburb_or_town, and
+    # precinct_name. For now it is just tourism_region. Unlike locations, only
+    # lowercase identifiers are allowed.
+    scope :in_destination,
+      lambda { |destination|
+        if %w[anywhere everywhere].include?(destination)
+          # "anywhere" means the main edition's selectable locations, not literally
+          # every venue. A location left off that list is hidden: gigs can be
+          # entered against it and worked on without showing up in the gig guide,
+          # while `location=thatplace` still fetches them for whoever knows to ask.
+          # "everywhere" is literally every venue, hidden locations included.
+          public_locations = destination == "anywhere" ? Web::ExplorerConfig.public_location_identifiers : []
+
+          # No config row, or an admin emptied the list. Falling back to everything
+          # keeps the old behaviour rather than serving an empty gig guide.
+          if public_locations.blank?
+            return joins(:tourism_region).where.not(tourism_region: { internal_identifier: %w[placeholder] })
+          end
+
+          return joins(:tourism_region).where(tourism_region: { internal_identifier: public_locations })
+        end
+
+        joins(:tourism_region).where(tourism_region: { internal_identifier: destination })
+      }
+
     # Venues with a gig - not hidden, not a draft - on or after this date. No upper bound, so a
     # venue with something coming up counts as active just as much as one that had a gig last week.
     scope :with_gigs_since,
