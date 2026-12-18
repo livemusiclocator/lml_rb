@@ -17,23 +17,19 @@ describe "the admin dashboard coverage panel", type: :system do
       time_zone: "Australia/Melbourne",
     )
 
-    %w[anywhere melbourne brisbane].each do |identifier|
-      Web::Location.create!(
-        internal_identifier: identifier,
-        name: identifier.titleize,
-        latitude: -37.8,
-        longitude: 144.9,
-      )
-    end
+    @anywhere = create(:web_tourism_region, name: "Anywhere", internal_identifier: "anywhere")
+    @melbourne = create(:web_tourism_region, name: "Melbourne", internal_identifier: "melbourne")
+    @brisbane = create(:web_tourism_region, name: "Brisbane", internal_identifier: "brisbane")
+    @stkilda = create(:web_tourism_region, name: "St Kilda", internal_identifier: "stkilda")
     Web::ExplorerConfig.create!(
       edition_id: "main",
       selectable_locations: %w[anywhere melbourne brisbane],
     )
 
-    @tote = create(:lml_venue, name: "The Tote", location: "Melbourne")
-    create(:lml_venue, name: "The Silent", location: "Melbourne")
-    create(:lml_venue, name: "The Zoo", location: "brisbane")
-    @stranded = create(:lml_venue, name: "The Lost", location: "St Kilda")
+    @tote = create(:lml_venue, name: "The Tote", tourism_region: @melbourne)
+    create(:lml_venue, name: "The Silent", tourism_region: @melbourne)
+    create(:lml_venue, name: "The Zoo", tourism_region: @brisbane)
+    @stranded = create(:lml_venue, name: "The Lost", tourism_region: @stkilda)
     create(:lml_gig, venue: @tote, date: Date.current - 30)
 
     sign_in_as_admin
@@ -73,7 +69,10 @@ describe "the admin dashboard coverage panel", type: :system do
   end
 
   it "says how many locations it left off the end of a long tail" do
-    12.times { |n| create(:lml_venue, name: "Venue #{n}", location: "town #{n}") }
+    12.times do |n|
+      tr = create(:web_tourism_region, name: "Town #{n}", internal_identifier: "town_#{n}")
+      create(:lml_venue, name: "Venue #{n}", tourism_region: tr)
+    end
 
     visit "/admin"
 
@@ -84,7 +83,7 @@ describe "the admin dashboard coverage panel", type: :system do
     visit "/admin"
 
     expect(page).to have_content("Venues no live region serves")
-    click_link "st kilda"
+    click_link "stkilda"
 
     expect(page).to have_content(@stranded.name)
     expect(page).to have_no_content(@tote.name)

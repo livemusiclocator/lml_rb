@@ -3,6 +3,27 @@
 require "rails_helper"
 
 describe Lml::Act do
+  describe "#destination" do
+    before do
+      @tourism_region = create(:web_tourism_region, name: "Melbourne", internal_identifier: "melbourne")
+      @act = create(:lml_act, tourism_region: @tourism_region)
+    end
+
+    it "returns the tourism_region" do
+      expect(@act.destination).to eq("Melbourne")
+    end
+
+    context "when the act has no tourism_region" do
+      before do
+        @act = create(:lml_act)
+      end
+
+      it "returns nil" do
+        expect(@act.destination).to be_nil
+      end
+    end
+  end
+
   describe "handle setters" do
     before { @act = create(:lml_act, instagram: "https://www.instagram.com/amylsniffers") }
 

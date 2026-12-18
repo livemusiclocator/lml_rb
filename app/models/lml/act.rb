@@ -10,6 +10,12 @@ module Lml
     SEARCH_COLUMNS = %w[name country].freeze
 
     scope :search, ->(query) { search_terms(query, SEARCH_COLUMNS).order(:name) }
+    scope :with_tourism_region,
+      lambda { |id|
+        return where(tourism_region_id: nil) if id == "none"
+
+        where(tourism_region_id: id)
+      }
 
     has_many :act_managers, class_name: "Lml::ActManager", foreign_key: :act_id, dependent: :destroy
     has_many :managers, through: :act_managers, source: :user
@@ -30,13 +36,18 @@ module Lml
       -> { visible.eager.where(date: Date.current..).distinct },
       through: :sets,
       source: :gig
+    belongs_to :tourism_region, class_name: "Web::TourismRegion", optional: true
 
     def self.ransackable_attributes(_auth_object = nil)
-      %w[name country location]
+      %w[name country location tourism_region_id]
     end
 
     def self.ransackable_associations(_auth_object = nil)
-      []
+      %w[tourism_region]
+    end
+
+    def self.ransackable_scopes(_auth_object = nil)
+      [:with_tourism_region]
     end
 
     def self.find_or_create_act_from_line!(line)
@@ -61,6 +72,11 @@ module Lml
       return [name, location, "Australia"] unless match
 
       [name, match[1], match[2]]
+    end
+
+    # See Lml::Venue#destination.
+    def destination
+      tourism_region&.name
     end
 
     # These take either a handle or a pasted URL and keep the handle. nil means

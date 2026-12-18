@@ -55,9 +55,24 @@ location: String (required)
 token: An API token
 ```
 
-If no `location`, `date_from`, and `date_to` are provided, returns an empty array. The `location` parameter is a string representing the gig location, for example *melbourne* or *goldfields*. Only fetches gigs for up to 7 days from `date_from` unless a valid `token` is supplied. 
+If no `location`, `date_from`, and `date_to` are provided, returns an empty array. The `location` parameter is a string representing the gig location. See the table below for examples of possible locations. Only fetches gigs for up to 7 days from `date_from` unless a valid `token` is supplied. Without a valid token, the `date_to` field will be automatically adjusted to the earlier of either the supplied `date_to`, or the supplied `date_from` plus 7 days.
 
-The special value *anywhere* returns gigs across every location the gig guide publishes, which is not necessarily every location we hold gigs for - a location can be kept out of the guide while it is being worked on. Name such a location explicitly and you will still get its gigs.
+| Location | `location` field |
+|---|---|
+| Melbourne | `"melbourne"` |
+| Geelong & the Bellarine | `"geelong_bellarine"` |
+| Goldfields | `"goldfields"` |
+| Great Ocean Road | `"great_ocean_road"` |
+| High Country | `"high_country"`  |
+| The Murray | `"murray"` |
+| Grampians | `"grampians"` |
+| Gippsland | `"gippsland"` |
+| Phillip Island | `"phillip_island"` |
+| Daylesford and the Macedon Ranges | `"daylesford_macedon_ranges"` |
+| Mornington Peninsula | `"mornington_peninsula"` |
+| Yarra Valley & Dandenong Ranges | `"yarra_valley_dandenong_ranges"` |
+
+The special location value *anywhere* returns gigs across every location the gig guide publishes, which is not necessarily every location we hold gigs for - a location can be kept out of the guide while it is being worked on. Name such a location explicitly and you will still get its gigs.
 
 Example:
 
@@ -204,7 +219,7 @@ location: String (required)
 date: Date in format `YYYY-MM-DD` (required)
 ```
 
-If no `location` and `date` are provided, returns an empty array. The `location` parameter is a string representing the gig location, for example *melbourne* or *goldfields*.
+If no `location` and `date` are provided, returns an empty array. The `location` parameter is a string representing the gig location. See [the query endpoint](#get-gigsquery) for details.
 
 Example:
 

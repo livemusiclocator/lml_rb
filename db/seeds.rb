@@ -4,20 +4,25 @@
 # seeds after migrating on every deploy, so everything out here has to be safe
 # to run again and again.
 [
-  ["melbourne", "Melbourne"],
-  ["geelong_bellarine", "Geelong & the Bellarine"],
-  ["goldfields", "Goldfields"],
-  ["great_ocean_road", "Great Ocean Road"],
-  ["high_country", "High Country"],
-  ["murray", "The Murray"],
-  ["grampians", "Grampians"],
-  ["gippsland", "Gippsland"],
-  ["phillip_island", "Phillip Island"],
-  ["daylesford_macedon_ranges", "Daylesford and the Macedon Ranges"],
-  ["mornington_peninsula", "Mornington Peninsula"],
-  ["yarra_valley_dandenong_ranges", "Yarra Valley & Dandenong Ranges"],
-].each do |internal_identifier, name|
-  Web::TourismRegion.find_or_create_by!(internal_identifier: internal_identifier) { |region| region.name = name }
+  ["melbourne", "Melbourne", -37.8263, 144.9374, 10.0],
+  ["geelong_bellarine", "Geelong & the Bellarine", -38.0424, 144.1711, 10.5],
+  ["goldfields", "Goldfields", -36.5911, 144.0844, 9.25],
+  ["great_ocean_road", "Great Ocean Road", -38.1071, 142.6720, 9.0],
+  ["high_country", "High Country", -36.7837, 146.6917, 9.0],
+  ["murray", "The Murray", -35.7677, 144.0179, 7.75],
+  ["grampians", "Grampians", -36.6079, 142.2659, 8.25],
+  ["gippsland", "Gippsland", -37.8952, 147.7910, 8.25],
+  ["phillip_island", "Phillip Island", -38.4805, 145.4748, 11.0],
+  ["daylesford_macedon_ranges", "Daylesford and the Macedon Ranges", -37.4826, 144.2804, 10.0],
+  ["mornington_peninsula", "Mornington Peninsula", -38.2855, 144.9566, 10.75],
+  ["yarra_valley_dandenong_ranges", "Yarra Valley & Dandenong Ranges", -37.9113, 145.6357, 10.0],
+].each do |internal_identifier, name, lat, lng, zoom|
+  Web::TourismRegion.find_or_create_by!(internal_identifier: internal_identifier) do |region|
+    region.name = name
+    region.centre_latitude = lat
+    region.centre_longitude = lng
+    region.centre_zoom = zoom
+  end
 end
 
 # Conveniences for a development machine only.
