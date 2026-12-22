@@ -11,7 +11,8 @@ module Backstage
   #
   # Each gig gets one of three answers, and every one moves on to the next:
   #
-  # - save: confirm the name, acts and genres, and mark it checked
+  # - save: confirm the gig - name, acts and genres, and anything else on the
+  #   gig form while it is open - and mark it checked
   # - hide: not a gig (karaoke, a market), so hide it and mark it checked
   # - skip: come back to it later
   #
@@ -23,6 +24,8 @@ module Backstage
   # because every gig LML holds starts out unchecked, and the whole of that is
   # not anybody's to work through. `who=everyone` is the rest of it.
   class ReviewsController < ApplicationController
+    include GigSaving
+
     before_action :require_admin!
 
     FILTERS = %i[who source upload_id venue_id location].freeze
@@ -46,6 +49,7 @@ module Backstage
       @same_night = same_night(@gig)
       @remaining = queue.where.not(id: @gig.id).count
       @acts = suggested_acts(@gig)
+      @prices = @gig.price_list
       @genres = suggested_genres(@gig)
     end
 
@@ -55,7 +59,7 @@ module Backstage
 
       case params[:decision]
       when "save"
-        return redisplay unless confirm(@gig)
+        return redisplay unless save_gig(@gig, checked: true)
 
         notice = "Checked #{@gig.name}."
       when "hide"
@@ -117,26 +121,6 @@ module Backstage
       gig.genre_tags.present? ? gig.genre_tag_list : (gig.proposed_genre_tags || []).join("\n")
     end
 
-    # The name and genres go in with the gig; the sets are rows hanging off it,
-    # so they are written once it has saved - the same order
-    # GigsController#save_gig keeps.
-    def confirm(gig)
-      attrs = params.require(:gig).permit(:name, :set_list, :genre_tag_list)
-      Lml::Gig.transaction do
-        gig.name = attrs[:name]
-        gig.genre_tag_list = attrs[:genre_tag_list].to_s
-        gig.checked = true
-        if gig.name.blank?
-          gig.errors.add(:name, :blank)
-          raise ActiveRecord::Rollback
-        end
-        raise ActiveRecord::Rollback unless gig.save
-
-        gig.set_list = attrs[:set_list].to_s
-        true
-      end
-    end
-
     # Everything else at the venue that night. A research upload sends a site's
     # gig even where LML already has another on that night under a different
     # name, because it may be a second gig - or a rename, in which case this is
@@ -151,6 +135,7 @@ module Backstage
       @same_night = same_night(@gig)
       @remaining = queue.where.not(id: @gig.id).count
       @acts = params.dig(:gig, :set_list).to_s
+      @prices = params.dig(:gig, :price_list).to_s
       @genres = params.dig(:gig, :genre_tag_list).to_s
       render :show, status: :unprocessable_entity
     end

@@ -139,6 +139,19 @@ describe "backstage reviews" do
       expect(response).to redirect_to("/backstage/reviews/#{@karaoke.id}?who=mine")
     end
 
+    it "saves the rest of the gig form too" do
+      answer(@dole, "save", gig: { name: @dole.name, date: (Date.current + 4).to_s, start_time: "8pm",
+                                   finish_time: "11pm", price_list: "$20", ticketing_url: "https://example.com" })
+
+      @dole.reload
+      expect(@dole.date).to eq(Date.current + 4)
+      expect(@dole.start_time).to eq("20:00")
+      expect(@dole.finish_time).to eq("23:00")
+      expect(@dole.price_list).to include("20")
+      expect(@dole.ticketing_url).to eq("https://example.com")
+      expect(@dole).to be_checked
+    end
+
     it "refuses to save without a name, and keeps the gig unchecked" do
       answer(@dole, "save", gig: { name: "", set_list: "Contact Sport", genre_tag_list: "" })
 

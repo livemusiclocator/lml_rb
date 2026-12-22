@@ -1,6 +1,3 @@
-<% field = "w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" %>
-<% label = "block text-sm font-medium text-gray-700 mb-1.5" %>
-<% hint = "text-gray-400 font-normal" %>
 <% venue = @gig.venue %>
 
 <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -29,26 +26,8 @@
         </div>
       <% end %>
 
-      <div>
-        <%= f.label :name, "Gig name / headliner", class: label %>
-        <%= f.text_field :name, required: true, class: field %>
-      </div>
-
-      <div>
-        <%= f.label :set_list, class: label do %>
-          Acts <span class="<%= hint %>">(suggested - check them against the description)</span>
-        <% end %>
-        <%= render "backstage/shared/sets_field", name: "gig[set_list]", value: @acts, id: "gig_set_list",
-              textarea_class: "#{field} font-mono text-sm" %>
-      </div>
-
-      <div>
-        <%= f.label :genre_tag_list, class: label do %>
-          Genres <span class="<%= hint %>">(suggested)</span>
-        <% end %>
-        <%= render "backstage/shared/genres_field", name: "gig[genre_tag_list]", value: @genres, id: "gig_genre_tag_list",
-              textarea_class: "#{field} text-sm" %>
-      </div>
+      <%= render "backstage/gigs/fields", f: f, suggested: true,
+            set_list: @acts, price_list: @prices, genre_tag_list: @genres %>
 
       <div class="flex flex-wrap items-center gap-3 pt-2">
         <%= button_tag "Save & mark checked", name: "decision", value: "save",
@@ -58,7 +37,6 @@
               class: "bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium px-5 py-2.5 rounded-xl cursor-pointer" %>
         <%= button_tag "Skip", name: "decision", value: "skip", formnovalidate: true,
               class: "text-sm text-gray-500 hover:text-gray-700 px-3 py-2.5 cursor-pointer" %>
-        <%= link_to "Edit everything", edit_backstage_gig_path(@gig), class: "text-sm text-gray-500 hover:text-gray-700 ml-auto" %>
       </div>
     <% end %>
   </div>

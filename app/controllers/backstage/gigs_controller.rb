@@ -5,6 +5,8 @@ module Backstage
   # venue is the authority to change its gigs directly - the same rule
   # ProposalsController applies - so nothing here goes through review.
   class GigsController < ApplicationController
+    include GigSaving
+
     def new
       @venue = accessible_venue
       @gig = params[:repeat] ? repeat_of(@venue.gigs.find(params[:repeat])) : @venue.gigs.build(status: :confirmed)
@@ -55,54 +57,6 @@ module Backstage
 
     def accessible_gig
       Lml::Gig.where(venue_id: accessible_venues.select(:id)).find(params[:id])
-    end
-
-    def gig_params
-      params.require(:gig).permit(
-        :name,
-        :date,
-        :start_time,
-        :finish_time,
-        :status,
-        :ticket_status,
-        :ticketing_url,
-        :description,
-        :genre_tag_list,
-        :set_list,
-        :price_list,
-      )
-    end
-
-    # Two orderings matter. finish_time is stored as a duration from the start,
-    # so it has to be assigned after start_time. And assigning the set or price
-    # list writes rows there and then, which needs a saved gig to point at, so
-    # they go in only once the gig itself has saved.
-    def save_gig(gig)
-      attrs = gig_params.to_h
-      lists = attrs.extract!("set_list", "price_list")
-      finish_time = attrs.delete("finish_time")
-
-      Lml::Gig.transaction do
-        assign_gig_attributes(gig, attrs, finish_time)
-        raise ActiveRecord::Rollback unless required_fields_present?(gig) && gig.save
-
-        lists.each { |name, value| gig.public_send("#{name}=", value) }
-        true
-      end
-    end
-
-    def assign_gig_attributes(gig, attrs, finish_time)
-      gig.assign_attributes(attrs)
-      gig.finish_time = finish_time
-    end
-
-    # Imports create gigs with all sorts missing, so the model does not insist
-    # on these. Somebody typing a gig in by hand has no excuse.
-    def required_fields_present?(gig)
-      gig.valid?
-      gig.errors.add(:name, :blank) if gig.name.blank?
-      gig.errors.add(:date, :blank) if gig.date.blank?
-      gig.errors.empty?
     end
   end
 end

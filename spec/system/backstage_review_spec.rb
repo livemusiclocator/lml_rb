@@ -60,6 +60,29 @@ describe "backstage review", type: :system do
     expect(@dole).to be_checked
   end
 
+  # The review screen used to offer only the name, acts and genres, and an
+  # "Edit everything" link out to the gig form - which saved back to the venue
+  # and left the queue behind. Everything is on the review screen now.
+  it "edits the rest of the gig without leaving the queue" do
+    visit "/backstage/reviews/#{@dole.id}"
+
+    fill_in "Starts", with: "8pm"
+    fill_in "Finishes", with: "11pm"
+    select "Sold out", from: "Tickets"
+    fill_in "Ticketing URL", with: "https://tickets.example.com/dole"
+    fill_in "gig_description", with: "Free entry before 9"
+    click_button "Save & mark checked"
+
+    expect(page).to have_css("h1", text: "Kickarse Karaoke")
+    @dole.reload
+    expect(@dole.start_time).to eq("20:00")
+    expect(@dole.finish_time).to eq("23:00")
+    expect(@dole).to be_ticket_status_sold_out
+    expect(@dole.ticketing_url).to eq("https://tickets.example.com/dole")
+    expect(@dole.description).to eq("Free entry before 9")
+    expect(@dole).to be_checked
+  end
+
   it "switches between your uploads and everybody's" do
     other = create(:lml_venue, name: "Golden Vine Hotel")
     create(:lml_gig, name: "Andrew Swift", date: Date.current + 3, venue: other)
