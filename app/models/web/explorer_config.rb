@@ -65,9 +65,7 @@ module Web
     def locations
       return Web::TourismRegion.all if allow_all_locations
 
-      # Only use valid location identifiers
-      valid_identifiers = selectable_locations & Web::TourismRegion.pluck(:internal_identifier)
-      Web::TourismRegion.find_by(internal_identifier: valid_identifiers)
+      Web::TourismRegion.where(internal_identifier: selectable_locations)
     end
 
     # Helper method to get the default location object

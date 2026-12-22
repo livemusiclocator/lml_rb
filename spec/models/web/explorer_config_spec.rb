@@ -23,5 +23,18 @@ describe Web::ExplorerConfig, type: :model do
         "goldfields",
       )
     end
+
+    it "should return only the selectable regions when not allowing all" do
+      create(:web_tourism_region, name: "Grampians", internal_identifier: "grampians")
+      @explorer_config.update!(allow_all_locations: false, selectable_locations: ["melbourne", "goldfields"])
+
+      expect(@explorer_config.locations.pluck(:internal_identifier)).to contain_exactly("melbourne", "goldfields")
+    end
+
+    it "should return no regions rather than nil when none of the selectable ones exist" do
+      @explorer_config.update_columns(allow_all_locations: false, selectable_locations: ["stkilda"])
+
+      expect(@explorer_config.locations).to be_empty
+    end
   end
 end
