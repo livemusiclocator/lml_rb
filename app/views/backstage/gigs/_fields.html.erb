@@ -34,7 +34,7 @@
   </div>
   <div>
     <%= f.label :ticket_status, "Tickets", class: label %>
-    <%= f.select :ticket_status, Lml::Gig.ticket_statuses.keys.map { |s| [s.humanize, s] }, { include_blank: "On sale" }, class: field %>
+    <%= f.select :ticket_status, Lml::Gig.ticket_statuses.keys.map { |s| [s.humanize, s] }, { include_blank: true }, class: field %>
   </div>
   <div class="sm:col-span-2">
     <%= f.label :ticketing_url, "Ticketing URL", class: label %>
