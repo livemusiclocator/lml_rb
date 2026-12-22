@@ -21,7 +21,7 @@
     region.name = name
     region.centre_latitude = lat
     region.centre_longitude = lng
-    region.centre_zoom = zoom
+    region.default_zoom = zoom
   end
 end
 
