@@ -35,10 +35,12 @@ module Api
     def for
       expires_in 1.minutes, public: true
 
-      location = params[:location] || "nowhere"
+      # The public facing parameter is 'location', but internally it queries
+      # destinations.
+      destination = params[:location] || "anywhere"
       date = Date.parse(params[:date] || "2000-01-01")
 
-      venue_ids = Lml::Venue.where("lower(location) = ?", location).pluck(:id)
+      venue_ids = Lml::Venue.in_destination(destination).pluck(:id)
 
       @gigs = Lml::Gig.eager.visible.where(date: date, venue_id: venue_ids)
 
@@ -48,13 +50,15 @@ module Api
     def query
       expires_in 1.minutes, public: true
 
-      location = params[:location] || "nowhere"
+      # The public facing parameter is 'location', but internally it queries
+      # destinations.
+      destination = params[:location] || "anywhere"
       date_from = Date.parse(params[:date_from] || "2000-01-01")
       date_to = Date.parse(params[:date_to] || "2000-01-01")
 
       date_to = date_from + 7.days if !token_authorized? && (date_to > date_from + 7.days)
 
-      @gigs = Lml::Gig.eager.in_location(location).visible.where(date: (date_from..date_to))
+      @gigs = Lml::Gig.eager.in_destination(destination).visible.where(date: (date_from..date_to))
     end
 
     def show

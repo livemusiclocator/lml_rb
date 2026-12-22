@@ -19,9 +19,15 @@ module Lml
     # "Victoria". A live region missing from this list still gets its own row -
     # it just sits outside the Victorian totals, rather than quietly inflating a
     # number we go and repeat in public.
-    VICTORIAN = %w[
-      melbourne stkilda geelong bendigo castlemaine goldfields grampians queenscliff
-    ].freeze
+    VICTORIAN = (
+      # These are not valid tourism regions, but are kept for backward
+      # compatibility.
+      %w[stkilda geelong bendigo castlemaine queenscliff] +
+      # The tourism regions which are part of Victoria (currently everything).
+      %w[melbourne geelong_bellarine goldfields great_ocean_road high_country
+      murray grampians gippsland phillip_island daylesford_macedon_ranges
+      mornington_peninsula yarra_valley_dandenong_ranges]
+    ).freeze
 
     WEEKS = 52
     ACTIVE_DAYS = 90
@@ -109,14 +115,14 @@ module Lml
     end
 
     def location_names
-      @location_names ||= Web::Location.pluck(:internal_identifier, :name)
+      @location_names ||= Web::TourismRegion.pluck(:internal_identifier, :name)
         .to_h { |identifier, name| [identifier.downcase, name] }
     end
 
     # Keyed by the lowered location column, which is exactly the form a location's
     # internal_identifier takes, so these hashes are looked up by identifier above.
     def venues_by_location
-      @venues_by_location ||= counts_by_location(Lml::Venue.all)
+      @venues_by_location ||= counts_by_location(Lml::Venue.joins(:tourism_region))
     end
 
     def active_by_location = @active_by_location ||= venues_with_gigs_since(period.begin)
@@ -126,17 +132,17 @@ module Lml
     end
 
     def venues_with_gigs_since(date)
-      counts_by_location(Lml::Venue.with_gigs_since(date))
+      counts_by_location(Lml::Venue.joins(:tourism_region).with_gigs_since(date))
     end
 
     def gigs_by_location
-      @gigs_by_location ||= counts_by_location(Lml::Gig.visible.where(date: period).joins(:venue))
+      @gigs_by_location ||= counts_by_location(Lml::Gig.visible.where(date: period).joins(venue: :tourism_region))
     end
 
     # Defaulting to 0 so a live region with no venues at all - a location added to
     # the config ahead of the data - still reads as a number rather than a nil.
     def counts_by_location(relation)
-      relation.group("LOWER(venues.location)").count.tap { |counts| counts.default = 0 }
+      relation.group("LOWER(tourism_regions.internal_identifier)").count.tap { |counts| counts.default = 0 }
     end
   end
 end

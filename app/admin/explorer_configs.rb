@@ -16,14 +16,14 @@ ActiveAdmin.register Web::ExplorerConfig, as: "Explorer Config" do
     id_column
     column :edition_id
     column :default_location do |config|
-      location = Web::Location.find_by(internal_identifier: config.default_location)
+      location = Web::TourismRegion.find_by(internal_identifier: config.default_location)
       location ? "#{location.name} (#{config.default_location})" : config.default_location
     end
     column :allow_all_locations
     column :selectable_locations do |config|
-      valid_locations = config.selectable_locations & Web::Location.pluck(:internal_identifier)
+      valid_locations = config.selectable_locations & Web::TourismRegion.pluck(:internal_identifier)
       valid_locations.map do |id|
-        location = Web::Location.find_by(internal_identifier: id)
+        location = Web::TourismRegion.find_by(internal_identifier: id)
         location ? location.name : id
       end.join(", ")
     end
@@ -39,7 +39,7 @@ ActiveAdmin.register Web::ExplorerConfig, as: "Explorer Config" do
       row :id
       row :edition_id
       row :default_location do |config|
-        location = Web::Location.find_by(internal_identifier: config.default_location)
+        location = Web::TourismRegion.find_by(internal_identifier: config.default_location)
         if location
           "#{location.name} (#{config.default_location})"
         else
@@ -48,11 +48,11 @@ ActiveAdmin.register Web::ExplorerConfig, as: "Explorer Config" do
       end
       row :allow_all_locations
       row :selectable_locations do |config|
-        valid_locations = config.selectable_locations & Web::Location.pluck(:internal_identifier)
+        valid_locations = config.selectable_locations & Web::TourismRegion.pluck(:internal_identifier)
         if valid_locations.present?
           ul do
             valid_locations.each do |id|
-              location = Web::Location.find_by(internal_identifier: id)
+              location = Web::TourismRegion.find_by(internal_identifier: id)
               li location ? "#{location.name} (#{id})" : id
             end
           end
@@ -91,7 +91,7 @@ ActiveAdmin.register Web::ExplorerConfig, as: "Explorer Config" do
       f.input :edition_id if f.object.new_record?
       f.input :default_location,
         as: :select,
-        collection: Web::Location.all.collect { |loc| [loc.name, loc.internal_identifier] },
+        collection: Web::TourismRegion.all.collect { |loc| [loc.name, loc.internal_identifier] },
         include_blank: "Select a location",
         hint: "Default location for this configuration"
       f.input :allow_all_locations,
@@ -101,7 +101,7 @@ ActiveAdmin.register Web::ExplorerConfig, as: "Explorer Config" do
     f.inputs "Location Selection" do
       f.input :selectable_locations,
         as: :check_boxes,
-        collection: Web::Location.all.collect { |loc| [loc.name, loc.internal_identifier] },
+        collection: Web::TourismRegion.all.collect { |loc| [loc.name, loc.internal_identifier] },
         hint: "Locations that can be selected (location filter is readonly if only one location is given)"
     end
 
@@ -134,7 +134,7 @@ ActiveAdmin.register Web::ExplorerConfig, as: "Explorer Config" do
   # Filters for the index page
   filter :edition_id
   filter :allow_all_locations
-  filter :default_location, as: :select, collection: -> { Web::Location.pluck(:internal_identifier) }
+  filter :default_location, as: :select, collection: -> { Web::TourismRegion.pluck(:internal_identifier) }
   filter :created_at
   filter :updated_at
 end

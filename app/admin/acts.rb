@@ -8,6 +8,7 @@ ActiveAdmin.register Lml::Act, as: "Act" do
     :instagram,
     :linktree,
     :location,
+    :tourism_region_id,
     :musicbrainz,
     :name,
     :rym,
@@ -56,6 +57,7 @@ ActiveAdmin.register Lml::Act, as: "Act" do
   filter :name_cont, label: "Name"
   filter :country_cont, label: "Country"
   filter :location_cont, label: "Location"
+  filter :with_tourism_region, label: "Tourism Region", as: :select, collection: -> { [["Unassigned", "none"]] + Web::TourismRegion.all.map { |tr| [tr.name, tr.id] } }
 
   index do
     selectable_column
@@ -66,6 +68,7 @@ ActiveAdmin.register Lml::Act, as: "Act" do
     end
     column :country
     column :location
+    column :tourism_region
     column :created_at do |resource|
       admin_time(resource.created_at)
     end
@@ -84,6 +87,7 @@ ActiveAdmin.register Lml::Act, as: "Act" do
       end
       row :country
       row :location
+      row :tourism_region
       row :email
 
       row :website do
@@ -139,6 +143,12 @@ ActiveAdmin.register Lml::Act, as: "Act" do
       f.input :name
       f.input :country, as: "string"
       f.input :location
+      f.input(
+        :tourism_region,
+        as: :select,
+        collection: Web::TourismRegion.all.map { |tr| [tr.name, tr.id] },
+        hint: "The Visit Victoria/Tourism Victoria region"
+      )
       f.input :email
       f.input :website
       f.input :instagram

@@ -68,8 +68,9 @@ ActiveAdmin.register_page "Dashboard" do
           end
           tbody do
             coverage.listed_unserved_locations.each do |location, count|
+              tourism_region = Web::TourismRegion.find_by(internal_identifier: location)
               tr do
-                td { link_to location, admin_venues_path(q: { location_i_cont: location }) }
+                td { link_to location, admin_venues_path(q: { with_tourism_region: tourism_region.id }) }
                 td count.to_s
               end
             end

@@ -6,25 +6,24 @@ describe Lml::CoverageStats do
   before do
     @today = Date.new(2026, 9, 1)
 
-    %w[anywhere melbourne stkilda bendigo brisbane].each do |identifier|
-      Web::Location.create!(
-        internal_identifier: identifier,
-        name: identifier.titleize,
-        latitude: -37.8,
-        longitude: 144.9,
-      )
-    end
+    @anywhere_tourism_region = create(:web_tourism_region, name: "Anywhere", internal_identifier: "anywhere")
+    @melbourne_tourism_region = create(:web_tourism_region, name: "Melbourne", internal_identifier: "melbourne")
+    @stkilda_tourism_region = create(:web_tourism_region, name: "St Kilda", internal_identifier: "stkilda")
+    @bendigo_tourism_region = create(:web_tourism_region, name: "Bendigo", internal_identifier: "bendigo")
+    @brisbane_tourism_region = create(:web_tourism_region, name: "Brisbane", internal_identifier: "brisbane")
+    @not_live_tourism_region = create(:web_tourism_region, name: "Not live", internal_identifier: "notlive")
+
     Web::ExplorerConfig.create!(
       edition_id: "main",
       selectable_locations: %w[anywhere melbourne stkilda bendigo brisbane],
     )
 
-    @melbourne = create(:lml_venue, name: "The Tote", location: "Melbourne")
-    @stkilda = create(:lml_venue, name: "The Espy", location: "stkilda")
-    @bendigo = create(:lml_venue, name: "The Golden", location: "bendigo")
-    @brisbane = create(:lml_venue, name: "The Zoo", location: "brisbane")
-    @quiet = create(:lml_venue, name: "The Silent", location: "Melbourne")
-    @stranded = create(:lml_venue, name: "The Lost", location: "St Kilda")
+    @melbourne = create(:lml_venue, name: "The Tote", tourism_region: @melbourne_tourism_region)
+    @stkilda = create(:lml_venue, name: "The Espy", tourism_region: @stkilda_tourism_region)
+    @bendigo = create(:lml_venue, name: "The Golden", tourism_region: @bendigo_tourism_region)
+    @brisbane = create(:lml_venue, name: "The Zoo", tourism_region: @brisbane_tourism_region)
+    @quiet = create(:lml_venue, name: "The Silent", tourism_region: @melbourne_tourism_region)
+    @stranded = create(:lml_venue, name: "The Lost", tourism_region: @not_live_tourism_region)
   end
 
   def stats = Lml::CoverageStats.new(today: @today)
@@ -39,22 +38,18 @@ describe Lml::CoverageStats do
     end
 
     it "orders Victorian regions first, biggest first, so a total follows its own rows" do
-      2.times { |n| create(:lml_venue, name: "Another Golden #{n}", location: "bendigo") }
+      2.times { |n| create(:lml_venue, name: "Another Golden #{n}", tourism_region: @bendigo_tourism_region) }
 
       expect(stats.regions.map(&:victorian?)).to eq([true, true, true, false])
       expect(stats.regions.take(3).map(&:identifier)).to eq(["bendigo", "melbourne", "stkilda"])
     end
 
     it "names a region from its location record" do
-      expect(stats.regions.find { |region| region.identifier == "stkilda" }.name).to eq("Stkilda")
-    end
-
-    it "counts venues whatever case the location column was typed in" do
-      expect(stats.regions.find { |region| region.identifier == "melbourne" }.venues).to eq(2)
+      expect(stats.regions.find { |region| region.identifier == "stkilda" }.name).to eq("St Kilda")
     end
 
     it "reports zero for a live region that has no venues yet" do
-      Web::Location.create!(internal_identifier: "geelong", name: "Geelong", latitude: -38.1, longitude: 144.3)
+      create(:web_tourism_region, internal_identifier: "geelong", name: "Geelong")
       Web::ExplorerConfig.find_by(edition_id: "main").update!(
         selectable_locations: %w[anywhere melbourne geelong],
       )
@@ -103,14 +98,17 @@ describe Lml::CoverageStats do
 
   describe "unserved locations" do
     it "lists a location no live region serves, commonest first" do
-      create(:lml_venue, name: "The Other Lost", location: "st kilda")
+      create(:lml_venue, name: "The Other Lost", tourism_region: @not_live_tourism_region)
 
-      expect(stats.unserved_locations).to eq([["st kilda", 2]])
+      expect(stats.unserved_locations).to eq([["notlive", 2]])
       expect(stats.unserved_venues).to eq(2)
     end
 
     it "lists only the head of a long tail, and says how much it left out" do
-      12.times { |n| create(:lml_venue, name: "Venue #{n}", location: "town #{n}") }
+      12.times do |n|
+        tr = create(:web_tourism_region, name: "Town #{n}", internal_identifier: "town_#{n}")
+        create(:lml_venue, name: "Venue #{n}", tourism_region: tr)
+      end
 
       expect(stats.unserved_locations.size).to eq(13)
       expect(stats.listed_unserved_locations.size).to eq(10)
@@ -122,10 +120,9 @@ describe Lml::CoverageStats do
     end
 
     it "ignores venues with no location at all" do
-      create(:lml_venue, name: "The Homeless", location: nil)
-      create(:lml_venue, name: "The Blank", location: "")
+      create(:lml_venue, name: "The Homeless", tourism_region: nil)
 
-      expect(stats.unserved_locations).to eq([["st kilda", 1]])
+      expect(stats.unserved_locations).to eq([["notlive", 1]])
     end
   end
 end

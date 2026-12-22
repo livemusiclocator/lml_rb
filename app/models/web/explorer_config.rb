@@ -63,18 +63,18 @@ module Web
     end
 
     def locations
-      return Web::Location.all if allow_all_locations
+      return Web::TourismRegion.all if allow_all_locations
 
       # Only use valid location identifiers
-      valid_identifiers = selectable_locations & Web::Location.pluck(:internal_identifier)
-      Web::Location.by_internal_identifier(valid_identifiers)
+      valid_identifiers = selectable_locations & Web::TourismRegion.pluck(:internal_identifier)
+      Web::TourismRegion.find_by(internal_identifier: valid_identifiers)
     end
 
     # Helper method to get the default location object
     def default_location_object
       return nil unless default_location.present?
 
-      Web::Location.find_by(internal_identifier: default_location)
+      Web::TourismRegion.find_by(internal_identifier: default_location)
     end
 
     # Clean up invalid location identifiers before saving
@@ -85,7 +85,7 @@ module Web
     def clean_selectable_locations
       return unless selectable_locations.present?
 
-      valid_identifiers = Web::Location.pluck(:internal_identifier)
+      valid_identifiers = Web::TourismRegion.pluck(:internal_identifier)
       self.selectable_locations = selectable_locations & valid_identifiers
     end
   end

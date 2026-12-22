@@ -41,6 +41,7 @@ describe "gigs" do
 
   describe "show" do
     before do
+      @tourism_region = create(:web_tourism_region, name: "Melbourne", internal_identifier: "Melbourne")
       @venue = Lml::Venue.create!(
         name: "The Gig Place",
         address: "the address",
@@ -49,6 +50,7 @@ describe "gigs" do
         time_zone: "Australia/Melbourne",
         capacity: 500,
         website: "https://gigplace.com.au",
+        tourism_region: @tourism_region,
       )
       @gig = Lml::Gig.create!(
         name: "The One Gig You Should Not Miss Out On",
@@ -179,6 +181,7 @@ describe "gigs" do
             "tags" => [],
             "vibe" => nil,
             "location_url" => nil,
+            "location" => "Melbourne",
           },
         },
       )
@@ -207,6 +210,9 @@ describe "gigs" do
 
     context "when there are gigs" do
       before do
+        @melbourne = create(:web_tourism_region, name: "Melbourne", internal_identifier: "melbourne")
+        @stkilda = create(:web_tourism_region, name: "St Kilda", internal_identifier: "stkilda")
+
         @venue = Lml::Venue.create!(
           name: "The Gig Place",
           location: "melbourne",
@@ -215,6 +221,7 @@ describe "gigs" do
           time_zone: "Australia/Melbourne",
           capacity: 500,
           website: "https://gigplace.com.au",
+          tourism_region: @melbourne,
         )
         @stkilda_venue = Lml::Venue.create!(
           name: "The Escry",
@@ -224,6 +231,7 @@ describe "gigs" do
           time_zone: "Australia/Melbourne",
           capacity: 100,
           website: "https://definitelyTheEscryNotATypo.com.au",
+          tourism_region: @stkilda,
         )
         @stkilda_venue_two = Lml::Venue.create!(
           name: "The Mildred Hotel",
@@ -233,6 +241,7 @@ describe "gigs" do
           time_zone: "Australia/Melbourne",
           capacity: 100,
           website: "https://mildrediscoolyeah.com.au",
+          tourism_region: @stkilda,
         )
 
         @gig = Lml::Gig.create!(
@@ -320,6 +329,8 @@ describe "gigs" do
       # against it without turning up in the gig guide.
       describe "location = anywhere" do
         before do
+          @bendigo = create(:web_tourism_region, name: "Bendigo", internal_identifier: "bendigo")
+
           @hidden_venue = Lml::Venue.create!(
             name: "The Bendigo Bandstand",
             location: "bendigo",
@@ -328,31 +339,20 @@ describe "gigs" do
             time_zone: "Australia/Melbourne",
             capacity: 100,
             website: "https://bendigobandstand.com.au",
+            tourism_region: @bendigo,
           )
           Lml::Gig.create!(name: "A gig in bendigo", venue: @hidden_venue, date: "2001-06-08")
-
-          # The location column holds both spellings, so a capitalised venue has
-          # to come back for a lowercase identifier.
-          @capitalised_venue = Lml::Venue.create!(
-            name: "The Shouty Venue",
-            location: "Melbourne",
-            address: "the address",
-            postcode: 3000,
-            time_zone: "Australia/Melbourne",
-            capacity: 100,
-            website: "https://shoutyvenue.com.au",
-          )
-          Lml::Gig.create!(name: "A gig at a capitalised venue", venue: @capitalised_venue, date: "2001-06-08")
         end
 
         # ExplorerConfig strips any identifier with no locations row behind it, so
         # the locations have to exist before the config will keep them.
         def main_edition_selecting(identifiers)
           identifiers.each do |identifier|
-            Web::Location.find_or_create_by!(internal_identifier: identifier) do |location|
-              location.name = identifier.capitalize
-              location.latitude = -37.8
-              location.longitude = 144.9
+            Web::TourismRegion.find_or_create_by!(internal_identifier: identifier) do |tr|
+              tr.name = identifier.capitalize
+              tr.centre_latitude = -37.8
+              tr.centre_longitude = 144.9
+              tr.default_zoom = 10.0
             end
           end
 
@@ -375,7 +375,6 @@ describe "gigs" do
 
           expect(gig_names).to contain_exactly(
             "The One Gig You Should Not Miss Out On",
-            "A gig at a capitalised venue",
             "A gig in st kilda",
             "Another gig in st kilda",
           )
@@ -426,66 +425,9 @@ describe "gigs" do
 
           expect(gig_names).to contain_exactly(
             "The One Gig You Should Not Miss Out On",
-            "A gig at a capitalised venue",
             "A gig in st kilda",
             "Another gig in st kilda",
             "A gig in bendigo",
-          )
-        end
-      end
-
-      describe "matching sub-geographies of Melbourne" do
-        it "returns venues with location=stkilda and location=melbourne when location=melbourne" do
-          get "/gigs/query?location=melbourne&date_from=2001-06-08&date_to=2001-08-08"
-          expect(response.parsed_body).to match_unordered_json(
-            [
-              {
-                name: "A gig in st kilda",
-                venue: { name: "The Escry" },
-              },
-              {
-                name: "Another gig in st kilda",
-                venue: { name: "The Mildred Hotel" },
-              },
-              {
-                name: "The One Gig You Should Not Miss Out On",
-                venue: { name: "The Gig Place" },
-              },
-            ],
-          )
-        end
-        # Every other location is matched with ILIKE. Melbourne was the exception
-        # for a year, an exact-match list of the two spellings anyone had seen.
-        it "returns a melbourne venue whatever its location was capitalised as" do
-          shouty_venue = Lml::Venue.create!(
-            name: "The Shouty Venue",
-            location: "MELBOURNE",
-            address: "the address",
-            postcode: 3000,
-            time_zone: "Australia/Melbourne",
-            capacity: 100,
-            website: "https://shoutyvenue.com.au",
-          )
-          Lml::Gig.create!(name: "A gig at a shouty venue", venue: shouty_venue, date: "2001-06-08")
-
-          get "/gigs/query?location=melbourne&date_from=2001-06-08&date_to=2001-08-08"
-
-          expect(response.parsed_body.map { |gig| gig["name"] }).to include("A gig at a shouty venue")
-        end
-
-        it "returns venues with location=stkilda when location=stkilda" do
-          get "/gigs/query?location=stkilda&date_from=2001-06-08&date_to=2001-08-08"
-          expect(response.parsed_body).to match_unordered_json(
-            [
-              {
-                name: "A gig in st kilda",
-                venue: { name: "The Escry" },
-              },
-              {
-                name: "Another gig in st kilda",
-                venue: { name: "The Mildred Hotel" },
-              },
-            ],
           )
         end
       end
@@ -596,7 +538,8 @@ describe "gigs" do
       @previous_tokens = ENV.fetch("TOKENS", nil)
       ENV["TOKENS"] = "demo-token, other-token"
 
-      @venue = create(:lml_venue, location: "melbourne")
+      @tourism_region = create(:web_tourism_region, name: "Melbourne", internal_identifier: "melbourne")
+      @venue = create(:lml_venue, tourism_region: @tourism_region)
       @soon = create(:lml_gig, name: "Within the week", venue: @venue, date: "2001-06-05")
       @later = create(:lml_gig, name: "Beyond the week", venue: @venue, date: "2001-06-20")
     end

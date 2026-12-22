@@ -106,6 +106,10 @@ module Web
       %w[created_at name updated_at]
     end
 
+    def self.ransackable_associations(_auth_object = nil)
+      %w[venues]
+    end
+
     has_many :venues, class_name: "Lml::Venue", dependent: :nullify
 
     validates :name, presence: true
