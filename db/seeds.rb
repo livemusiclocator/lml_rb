@@ -25,6 +25,39 @@
   end
 end
 
+# Explorer configs that still list the old location identifiers, from before
+# destinations replaced locations. Only tourism region identifiers count now, so
+# such a config has nothing (or only melbourne) to select. The main edition gets
+# every region, which is also what `location=anywhere` resolves to on the api;
+# any other edition has each old identifier swapped for the region it falls in.
+# Saving a config in admin strips identifiers that aren't regions, so once a
+# config has been converted (or fixed by hand) this leaves it alone.
+old_location_regions = {
+  "anywhere" => nil,
+  "melbourne" => "melbourne",
+  "stkilda" => "melbourne",
+  "geelong" => "geelong_bellarine",
+  "queenscliff" => "geelong_bellarine",
+  "bendigo" => "goldfields",
+  "castlemaine" => "goldfields",
+}
+region_identifiers = Web::TourismRegion.order(:name).pluck(:internal_identifier)
+Web::ExplorerConfig.find_each do |config|
+  next if (config.selectable_locations - region_identifiers).empty?
+
+  config.selectable_locations =
+    if config.edition_id == "main"
+      region_identifiers
+    else
+      config.selectable_locations.filter_map do |identifier|
+        region_identifiers.include?(identifier) ? identifier : old_location_regions[identifier]
+      end.uniq
+    end
+  config.default_location = old_location_regions.fetch(config.default_location, config.default_location) ||
+    config.default_location
+  config.save!
+end
+
 # Conveniences for a development machine only.
 if Rails.env.development?
   user = Lml::SuperAdmin.find_or_create_by(email: "admin@example.com")
